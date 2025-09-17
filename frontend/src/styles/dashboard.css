@@ -1,0 +1,44 @@
+/* Dashboard specific styles - small enhancements layered on top of global styles */
+
+.dashboard-container {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 1rem;
+}
+
+.dashboard-header {
+	display: flex;
+	flex-direction: column;
+	gap: .5rem;
+	margin-bottom: 1.5rem;
+}
+
+.dashboard-title {
+	font-size: 1.75rem;
+	margin: 0;
+}
+
+.dashboard-subtitle {
+	color: var(--muted);
+	margin: 0;
+}
+
+.stats-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 1rem;
+}
+
+.stat-card {
+	padding: 1rem;
+}
+
+.recent-activity {
+	margin-top: 1rem;
+}
+
+/* Small responsive tweaks */
+@media (max-width: 640px) {
+	.dashboard-title { font-size: 1.25rem }
+}
+

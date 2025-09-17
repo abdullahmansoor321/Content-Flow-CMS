@@ -1,0 +1,230 @@
+/* ProfileSetup.css */
+.profile-setup-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 2rem 1rem;
+}
+
+.profile-setup-card {
+  width: 100%;
+  max-width: 600px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+}
+
+.profile-setup-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.setup-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  border-radius: 16px;
+  color: white;
+  margin-bottom: 1.5rem;
+}
+
+.setup-title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.2;
+}
+
+.setup-subtitle {
+  color: #6b7280;
+  font-size: 1rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  color: #dc2626;
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+}
+
+.error-banner svg {
+  flex-shrink: 0;
+}
+
+.setup-form {
+  margin-bottom: 2rem;
+}
+
+.form-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .form-grid .form-field:first-child,
+  .form-grid .form-field:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+}
+
+.form-actions {
+  margin-top: 2rem;
+}
+
+.setup-footer {
+  text-align: center;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.setup-footer p {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.setup-footer a {
+  color: #3b82f6;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.setup-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Mobile responsive */
+@media (max-width: 640px) {
+  .profile-setup-container {
+    padding: 1rem 0.5rem;
+  }
+  
+  .profile-setup-card {
+    padding: 1.5rem;
+  }
+  
+  .setup-title {
+    font-size: 1.5rem;
+  }
+  
+  .setup-logo {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+/* Form field spacing adjustments */
+.setup-form .form-field {
+  margin-bottom: 1rem;
+}
+
+.setup-form .form-field:last-child {
+  margin-bottom: 0;
+}
+
+/* Enhanced focus styles */
+.profile-setup-card button:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Loading state improvements */
+.profile-setup-card .btn:disabled {
+  opacity: 0.7;
+}
+
+/* Dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+  .profile-setup-card {
+    background: #1f2937;
+    border: 1px solid #374151;
+  }
+  
+  .setup-title {
+    color: #f9fafb;
+  }
+  
+  .setup-subtitle {
+    color: #d1d5db;
+  }
+  
+  .setup-footer {
+    border-top-color: #374151;
+  }
+  
+  .setup-footer p {
+    color: #d1d5db;
+  }
+}
+
+/* Hover effects */
+.setup-logo {
+  transition: transform 0.2s ease;
+}
+
+.setup-logo:hover {
+  transform: scale(1.05);
+}
+
+/* Progress indicator */
+.progress-indicator {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.progress-step {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  margin: 0 0.25rem;
+  transition: background 0.2s ease;
+}
+
+.progress-step.active {
+  background: #3b82f6;
+}
+
+.progress-step.completed {
+  background: #10b981;
+}
+
+/* Form animations */
+.setup-form {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

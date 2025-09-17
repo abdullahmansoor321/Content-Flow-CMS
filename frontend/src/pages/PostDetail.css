@@ -1,0 +1,13 @@
+.post-detail.page { padding: 28px; }
+.container { max-width: 900px; margin: 0 auto; }
+.detail-card { background: #fff; padding: 24px; border-radius: 10px; border: 1px solid #e5e7eb; }
+.detail-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.meta-left { display:flex; gap:8px; color:#6b7280; font-size:14px; }
+.detail-title { margin-top:6px; margin-bottom:12px; font-size:28px; color:#111827; }
+.detail-thumb { width:100%; height:360px; object-fit:cover; border-radius:8px; margin-bottom:12px; }
+.detail-excerpt { color:#475569; margin-bottom:12px; }
+.detail-content { color:#374151; line-height:1.7; }
+.attachments { margin-top:18px; }
+.attachments-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap:12px; margin-top:8px; }
+.attachment-item img { width:100%; height:120px; object-fit:cover; border-radius:6px; }
+.detail-footer { margin-top:18px; display:flex; justify-content:flex-end; }

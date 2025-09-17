@@ -1,0 +1,14 @@
+const express = require('express');
+const router = express.Router();
+const posts = require('../controllers/posts');
+const auth = require('../middleware/auth');
+
+router.get('/feed', posts.getFeed);
+router.get('/categories', posts.getCategories);
+router.get('/slug/:slug', posts.getPostBySlug);
+router.get('/:id', posts.getPost);
+
+router.post('/', auth, posts.createPost);
+router.post('/:id/publish', auth, posts.publishPost);
+
+module.exports = router;
