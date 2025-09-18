@@ -10,5 +10,6 @@ router.get('/:id', posts.getPost);
 
 router.post('/', auth, posts.createPost);
 router.post('/:id/publish', auth, posts.publishPost);
+router.delete('/:id', auth, posts.deletePost);
 
 module.exports = router;
