@@ -33,7 +33,7 @@ function getThumbnail(post) {
 }
 
 export default function PostsFeed() {
-  const { getToken } = useAuth?.() || {};
+  const { getToken, profile } = useAuth?.() || {};
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -169,6 +169,38 @@ export default function PostsFeed() {
                       <span className="read-more">
                         <Link to={`/posts/${post.slug || post._id}`}>Read more</Link>
                       </span>
+                      {(() => {
+                        const userId = profile && profile._id;
+                        const isAdmin = profile && profile.role === 'admin';
+                        const isOwner = userId && post.author && (post.author.toString ? post.author.toString() === userId.toString() : post.author === userId);
+                        if (isOwner || isAdmin) {
+                          return (
+                            <button
+                              className="btn btn-danger delete-btn"
+                              onClick={async () => {
+                                if (!confirm('Delete this post?')) return;
+                                try {
+                                  const token = await getToken();
+                                  const base = import.meta.env.VITE_API_BASE || 'http://localhost:4000';
+                                  const resp = await fetch(`${base}/posts/${post._id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+                                  const json = await resp.json();
+                                  if (json.success) {
+                                    setPosts(prev => prev.filter(p => p._id !== post._id));
+                                  } else {
+                                    alert(json.error || 'Failed to delete post');
+                                  }
+                                } catch (err) {
+                                  console.error('Delete error', err);
+                                  alert('Failed to delete post');
+                                }
+                              }}
+                            >
+                              Delete
+                            </button>
+                          );
+                        }
+                        return null;
+                      })()}
                     </div>
                   </div>
                 </div>
