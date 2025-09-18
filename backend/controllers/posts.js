@@ -273,3 +273,69 @@ exports.publishPost = async (req, res) => {
     return res.status(500).json({ success: false, error: 'Server error' });
   }
 };
+
+// Delete a post (only owner or admin)
+exports.deletePost = async (req, res) => {
+  try {
+    const post = await Post.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, error: 'Not found' });
+
+    const userId = (req.profile && req.profile._id) || null;
+    const userUid = req.user ? req.user.uid : null;
+    const isAdmin = req.profile && req.profile.role === 'admin';
+
+    const authorMatches = (userId && post.author.toString() === userId.toString()) || 
+                         (userUid && post.author === userUid);
+
+    if (!authorMatches && !isAdmin) {
+      return res.status(403).json({ success: false, error: 'Forbidden' });
+    }
+
+    // Attempt to remove associated Cloudinary assets (if public_id is available)
+    try {
+      const cloudinary = require('cloudinary').v2;
+      cloudinary.config({
+        cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+        api_key: process.env.CLOUDINARY_API_KEY,
+        api_secret: process.env.CLOUDINARY_API_SECRET
+      });
+
+      // Delete attachments
+      if (Array.isArray(post.attachments)) {
+        for (const att of post.attachments) {
+          if (att.public_id) {
+            try { await cloudinary.uploader.destroy(att.public_id); } catch (e) { /* ignore */ }
+          } else if (att.url) {
+            // Try to heuristically extract public_id from URL
+            const m = att.url.match(/\/v[0-9]+\/(.+)\.[a-zA-Z0-9]+$/);
+            if (m && m[1]) {
+              try { await cloudinary.uploader.destroy(m[1]); } catch (e) { /* ignore */ }
+            }
+          }
+        }
+      }
+
+      // Delete featured image if it has public_id
+      if (post.featuredImage) {
+        const fi = post.featuredImage;
+        if (fi.public_id) {
+          try { await cloudinary.uploader.destroy(fi.public_id); } catch (e) { /* ignore */ }
+        } else if (typeof fi === 'string') {
+          const m = fi.match(/\/v[0-9]+\/(.+)\.[a-zA-Z0-9]+$/);
+          if (m && m[1]) {
+            try { await cloudinary.uploader.destroy(m[1]); } catch (e) { /* ignore */ }
+          }
+        }
+      }
+    } catch (cloudErr) {
+      // Log and continue - deletion of DB record should proceed even if cloud cleanup fails
+      console.warn('Cloudinary cleanup error:', cloudErr);
+    }
+
+    await Post.findByIdAndDelete(req.params.id);
+    return res.json({ success: true, message: 'Post deleted' });
+  } catch (err) {
+    console.error('Delete post error:', err);
+    return res.status(500).json({ success: false, error: 'Server error' });
+  }
+};
