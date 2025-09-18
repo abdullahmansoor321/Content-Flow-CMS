@@ -325,6 +325,46 @@
   box-shadow: 0 0 0 3px var(--editor-primary-light);
 }
 
+/* react-tagsinput specific styles */
+.react-tagsinput {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--editor-border);
+  border-radius: var(--editor-radius);
+  background: var(--editor-bg);
+  box-sizing: border-box;
+}
+
+.react-tagsinput .react-tagsinput-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--editor-bg-secondary);
+  color: var(--editor-text);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.react-tagsinput input {
+  flex: 1 1 300px;
+  min-width: 900px;
+  border: none;
+  outline: none;
+  padding: 6px 8px;
+  font-size: 14px;
+  color: var(--editor-text);
+  background: transparent;
+}
+
+.react-tagsinput input::placeholder {
+  color: var(--editor-text-muted);
+}
+
 /* Sidebar */
 .editor-sidebar {
   display: flex;
