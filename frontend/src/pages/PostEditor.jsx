@@ -4,6 +4,9 @@ import 'react-quill/dist/quill.snow.css';
 import './PostEditor.css';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/context';
+import TagsInput from 'react-tagsinput';
+import 'react-tagsinput/react-tagsinput.css'
+
 
 export default function PostEditor() {
   const { getToken } = useAuth();
@@ -19,7 +22,7 @@ export default function PostEditor() {
   const [excerpt, setExcerpt] = useState('');
   const [excerptManuallyEdited, setExcerptManuallyEdited] = useState(false);
   const [categories, setCategories] = useState([]);
-  const [tags, setTags] = useState('');
+  const [tags, setTags] = useState([]);
   const [featuredImage, setFeaturedImage] = useState('');
   const [attachments, setAttachments] = useState([]);
   const [privacy, setPrivacy] = useState('public');
@@ -388,7 +391,7 @@ export default function PostEditor() {
         content,
         excerpt: finalExcerpt,
         categories,
-        tags: tags.split(',').map(t => t.trim()).filter(Boolean),
+        tags: Array.isArray(tags) ? tags.map(t => (typeof t === 'string' ? t.trim() : '')).filter(Boolean) : [],
         featuredImage,
         attachments,
         privacy,
@@ -442,7 +445,7 @@ export default function PostEditor() {
         content,
         excerpt: finalExcerpt,
         categories,
-        tags: tags.split(',').map(t => t.trim()).filter(Boolean),
+        tags: Array.isArray(tags) ? tags.map(t => (typeof t === 'string' ? t.trim() : '')).filter(Boolean) : [],
         featuredImage,
         attachments,
         privacy,
@@ -616,11 +619,10 @@ export default function PostEditor() {
           {/* Tags */}
           <div className="tags-section">
             <label className="section-label">Tags</label>
-            <input 
-              className="tags-input" 
-              value={tags} 
-              onChange={e => setTags(e.target.value)} 
-              placeholder="Enter tags separated by commas (e.g., breaking news, politics, analysis)" 
+            <TagsInput
+              value={tags}
+              onChange={setTags}
+              inputProps={{ placeholder: 'Add a tag and press Enter' }}
             />
           </div>
         </div>
