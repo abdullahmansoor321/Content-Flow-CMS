@@ -6,6 +6,16 @@ const rateLimit = require('express-rate-limit');
 const helmet = require('helmet');
 const usersRouter = require('./routes/users');
 const authMiddleware = require('./middleware/auth');
+const path = require('path');
+// Swagger UI
+let swaggerUi;
+let YAML;
+try {
+  swaggerUi = require('swagger-ui-express');
+  YAML = require('yamljs');
+} catch (err) {
+  console.warn('swagger-ui-express or yamljs not installed. API docs will be unavailable. Run `npm install swagger-ui-express yamljs` in backend.');
+}
 
 dotenv.config();
 
@@ -54,6 +64,16 @@ const uploadsRouter = require('./routes/uploads');
 
 app.use('/posts', postsRouter);
 app.use('/uploads', uploadsRouter);
+app.use('/categories', require('./routes/categories'));
+app.use('/tags', require('./routes/tags'));
+app.use('/pages', require('./routes/pages'));
+
+
+// Serve API docs if packages available
+if (swaggerUi && YAML) {
+  const swaggerDocument = YAML.load(path.join(__dirname, 'swagger.yaml'));
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+}
 
 const port = process.env.PORT || 4000;
 app.listen(port, () => console.log(`Server running on port ${port}`));

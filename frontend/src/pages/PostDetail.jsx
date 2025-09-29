@@ -22,11 +22,18 @@ export default function PostDetail() {
       setLoading(true);
       const base = import.meta.env.VITE_API_BASE || 'http://localhost:4000';
       const res = await fetch(`${base}/posts/slug/${encodeURIComponent(slug)}`);
+
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (!contentType.includes('application/json')) {
+        const text = await res.text();
+        throw new Error(`Expected JSON but received ${contentType || 'text/html'}: ${text.slice(0, 300)}`);
+      }
+
       const json = await res.json();
-      if (json.success) {
+      if (json && json.success) {
         setPost(json.post);
       } else {
-        setError(json.error || 'Post not found');
+        setError((json && (json.error || json.message)) || 'Post not found');
       }
     } catch (err) {
       console.error('Fetch post error', err);

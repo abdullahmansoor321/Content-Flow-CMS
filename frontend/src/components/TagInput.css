@@ -1,0 +1,209 @@
+.tag-input-container {
+  position: relative;
+  width: 100%;
+}
+
+.tag-input-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  cursor: text;
+  transition: border-color 0.2s ease;
+}
+
+.tag-input-field:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.tag-input-field.disabled {
+  background: #f8fafc;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  background: #3b82f6;
+  color: white;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tag-remove {
+  margin-left: 6px;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 0;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.15s ease;
+}
+
+.tag-remove:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  transform: scale(1.1);
+}
+
+.tag-input {
+  flex: 1;
+  min-width: 120px;
+  border: none;
+  outline: none;
+  padding: 4px 0;
+  background: transparent;
+  font-size: 14px;
+  color: #374151;
+}
+
+.tag-input::placeholder {
+  color: #9ca3af;
+}
+
+.tag-suggestions {
+  position: fixed;
+  z-index: 99999;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  width: auto;
+  min-width: 200px;
+}
+
+.suggestion-item {
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background-color 0.15s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.suggestion-item:hover,
+.suggestion-item.active {
+  background: #f8fafc;
+}
+
+.suggestion-item.loading {
+  color: #6b7280;
+  font-style: italic;
+  justify-content: center;
+}
+
+.suggestion-name {
+  font-weight: 500;
+  color: #374151;
+}
+
+.suggestion-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.official-badge {
+  background: #10b981;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.usage-count {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.tag-limit-message {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #f59e0b;
+  font-weight: 500;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .tag-pill {
+    font-size: 13px;
+    padding: 3px 6px;
+    max-width: 150px;
+  }
+  
+  .tag-input {
+    min-width: 100px;
+    font-size: 13px;
+  }
+  
+  .suggestion-item {
+    padding: 10px 12px;
+  }
+  
+  .suggestion-name {
+    font-size: 14px;
+  }
+}
+
+/* Focus and keyboard navigation styles */
+.tag-input-field:focus-within .tag-pill:last-of-type {
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+}
+
+/* Animation for tag addition/removal */
+.tag-pill {
+  animation: tagSlideIn 0.2s ease-out;
+}
+
+@keyframes tagSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Accessibility improvements */
+.tag-remove:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 1px;
+}
+
+.suggestion-item:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+}

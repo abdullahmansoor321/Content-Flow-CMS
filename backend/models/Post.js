@@ -18,13 +18,7 @@ const PostSchema = new mongoose.Schema({
   privacy: { type: String, enum: ['public', 'private', 'followers'], default: 'public' },
   status: { type: String, enum: ['draft', 'published'], default: 'draft' },
   categories: [{ 
-    type: String, 
-    enum: [
-      'Politics', 'Technology', 'Sports', 'Entertainment', 'Business', 
-      'Health', 'Science', 'World News', 'Local News', 'Opinion',
-      'Lifestyle', 'Travel', 'Food', 'Fashion', 'Education',
-      'Environment', 'Crime', 'Weather', 'Finance', 'Culture'
-    ],
+    type: String,
     index: true 
   }],
   tags: [{ type: String, index: true }],

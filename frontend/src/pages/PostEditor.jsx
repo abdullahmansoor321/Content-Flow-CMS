@@ -1,11 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import './PostEditor.css';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/context';
-import TagsInput from 'react-tagsinput';
-import 'react-tagsinput/react-tagsinput.css'
+import TagInput from '../components/TagInput';
 
 
 export default function PostEditor() {
@@ -34,12 +33,26 @@ export default function PostEditor() {
   const [saving, setSaving] = useState(false);
 
   // Predefined categories for news/blog
-  const availableCategories = [
-    'Politics', 'Technology', 'Sports', 'Entertainment', 'Business', 
-    'Health', 'Science', 'World News', 'Local News', 'Opinion',
-    'Lifestyle', 'Travel', 'Food', 'Fashion', 'Education',
-    'Environment', 'Crime', 'Weather', 'Finance', 'Culture'
-  ];
+  const base = import.meta.env.VITE_API_BASE || 'http://localhost:4000';
+
+  const [availableCategories, setAvailableCategories] = useState([]);
+
+  useEffect(() => {
+    let mounted = true;
+    async function load() {
+      try {
+        const res = await fetch(`${base}/categories`);
+        if (!res.ok) throw new Error('Failed to fetch categories');
+        const data = await res.json();
+        if (mounted) setAvailableCategories(Array.isArray(data) ? data.map(c => c.name || c) : []);
+      } catch (err) {
+        console.warn('Could not load categories', err);
+        // fallback to empty list; UI will show nothing
+      }
+    }
+    load();
+    return () => { mounted = false };
+  }, []);
 
   // Enhanced Rich Text Editor modules
   const modules = {
@@ -373,6 +386,8 @@ export default function PostEditor() {
     setAttachments(prev => prev.filter((_, i) => i !== index));
   }
 
+
+
   async function saveDraft() {
     if (!title.trim() || !content.trim()) {
       alert('Title and content are required for drafts');
@@ -619,10 +634,11 @@ export default function PostEditor() {
           {/* Tags */}
           <div className="tags-section">
             <label className="section-label">Tags</label>
-            <TagsInput
-              value={tags}
-              onChange={setTags}
-              inputProps={{ placeholder: 'Add a tag and press Enter' }}
+            <TagInput
+              tags={tags}
+              onTagsChange={setTags}
+              placeholder="Add tags for better discoverability"
+              maxTags={10}
             />
           </div>
         </div>

@@ -45,6 +45,39 @@ export default function Sidebar({ isOpen, profile }) {
       roles: ['user', 'admin']
     },
     {
+      name: 'Pages',
+      path: '/pages',
+      icon: (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+          <polyline points="13,2 13,9 20,9"/>
+        </svg>
+      ),
+      roles: ['admin']
+    },
+    {
+      name: 'Categories',
+      path: '/categories',
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19 12a7 7 0 0 0-14 0" />
+        </svg>
+      ),
+      roles: ['admin']
+    },
+    {
+      name: 'Tags',
+      path: '/tags',
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+          <line x1="7" y1="7" x2="7.01" y2="7" />
+        </svg>
+      ),
+      roles: ['admin']
+    },
+    {
       name: 'User Management',
       path: '/admin/users',
       icon: (
@@ -86,16 +119,22 @@ export default function Sidebar({ isOpen, profile }) {
           </div>
         </div>
         <nav className="sidebar-nav">
-          {filteredItems.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`nav-item ${location.pathname === item.path ? 'nav-item-active' : ''}`}
-            >
-              <span className="nav-icon">{item.icon}</span>
-              <span className="nav-text">{item.name}</span>
-            </Link>
-          ))}
+          {filteredItems.map((item) => {
+            const isActive = item.path === '/pages' 
+              ? location.pathname.startsWith('/pages')
+              : location.pathname === item.path;
+            
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`nav-item ${isActive ? 'nav-item-active' : ''}`}
+              >
+                <span className="nav-icon">{item.icon}</span>
+                <span className="nav-text">{item.name}</span>
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </aside>
