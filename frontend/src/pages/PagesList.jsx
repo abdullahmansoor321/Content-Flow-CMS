@@ -1,11 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/context';
 import './Pages.css';
 
 export default function PagesList() {
   const { getToken } = useAuth();
+  const debounceRef = useRef(null);
+  const abortRef = useRef(null);
   const [pages, setPages] = useState([]);
+  const [userMap, setUserMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState({
@@ -20,19 +23,35 @@ export default function PagesList() {
   const [bulkAction, setBulkAction] = useState('');
 
   useEffect(() => {
-    fetchPages();
-  }, [filters]);
+    // debounce filter changes (300ms)
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      fetchPages();
+    }, 300);
+
+    return () => {
+      clearTimeout(debounceRef.current);
+      if (abortRef.current) abortRef.current.abort();
+    };
+    // depend on primitive filter fields to avoid object identity issues
+  }, [filters.status, filters.search, filters.page, filters.limit]);
 
   const fetchPages = async () => {
     try {
       setLoading(true);
       const token = await getToken();
-      const params = new URLSearchParams(filters);
+      const params = new URLSearchParams(filters).toString();
+
+      // cancel any previous request
+      if (abortRef.current) abortRef.current.abort();
+      abortRef.current = new AbortController();
+
       const response = await fetch(`${import.meta.env.VITE_API_BASE || 'http://localhost:4000'}/pages?${params}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
-        }
+        },
+        signal: abortRef.current.signal
       });
 
       if (!response.ok) {
@@ -43,7 +62,12 @@ export default function PagesList() {
       setPages(data.pages);
       setPagination(data.pagination);
       setStatusCounts(data.statusCounts || {});
+
+      // server now attaches minimal author info on page.author { uid, fullName, email }
+      setUserMap({});
     } catch (err) {
+      // Ignore expected aborts from rapid filter changes
+      if (err.name === 'AbortError') return;
       setError(err.message);
     } finally {
       setLoading(false);
@@ -302,7 +326,7 @@ export default function PagesList() {
                     </div>
                   </td>
                   <td className="column-author">
-                    {page.authorId || 'Unknown'}
+                    {page.author?.fullName || page.authorId || 'Unknown'}
                   </td>
                   <td className="column-parent">
                     {page.parentId?.title || '—'}

@@ -1,4 +1,5 @@
 const Page = require('../models/Page');
+const User = require('../models/User');
 
 // GET /pages - List all pages with filters and search
 exports.getPages = async (req, res) => {
@@ -35,6 +36,22 @@ exports.getPages = async (req, res) => {
       .limit(parseInt(limit))
       .skip(skip);
 
+    // attach minimal author info to each page (uid, fullName, email)
+    const authorUids = [...new Set(pages.map(p => p.authorId).filter(Boolean))];
+    let pagesWithAuthor = pages;
+    if (authorUids.length > 0) {
+      const users = await User.find({ uid: { $in: authorUids } }).select('uid fullName email');
+      const userMap = users.reduce((m, u) => {
+        m[u.uid] = u;
+        return m;
+      }, {});
+      pagesWithAuthor = pages.map(p => {
+        const obj = p.toObject ? p.toObject() : p;
+        obj.author = userMap[obj.authorId] ? { uid: userMap[obj.authorId].uid, fullName: userMap[obj.authorId].fullName, email: userMap[obj.authorId].email } : null;
+        return obj;
+      });
+    }
+
     const total = await Page.countDocuments(filter);
     
     // Get status counts for filters
@@ -49,7 +66,7 @@ exports.getPages = async (req, res) => {
 
     res.json({ 
       success: true, 
-      pages,
+      pages: pagesWithAuthor,
       pagination: {
         current: parseInt(page),
         total: Math.ceil(total / parseInt(limit)),
@@ -99,8 +116,8 @@ exports.getPageBySlug = async (req, res) => {
       return res.status(404).json({ success: false, error: 'Page not found' });
     }
 
-    // Increment view count
-    await Page.findByIdAndUpdate(page._id, { $inc: { viewCount: 1 } });
+  // Increment view count
+  await Page.findByIdAndUpdate(page._id, { $inc: { viewCount: 1 } });
 
     res.json({ success: true, page });
   } catch (err) {

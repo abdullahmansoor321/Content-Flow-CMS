@@ -6,7 +6,7 @@ import Button from '../components/ui/Button'
 import Dropdown, { DropdownItem, DropdownDivider } from '../components/ui/Dropdown'
 
 export default function AdminUsers() {
-  const { user } = useAuth()
+  const { user, getToken } = useAuth()
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -19,7 +19,7 @@ export default function AdminUsers() {
   const fetchUsers = async () => {
     try {
       setLoading(true)
-      const token = await auth.currentUser.getIdToken()
+  const token = await getToken()
       const res = await axios.get(`${import.meta.env.VITE_API_BASE || 'http://localhost:4000'}/users/list`, {
         headers: { Authorization: `Bearer ${token}` }
       })
@@ -34,7 +34,7 @@ export default function AdminUsers() {
   const handlePromote = async (uid) => {
     setActionLoading({ ...actionLoading, [uid]: 'promoting' })
     try {
-      const token = await auth.currentUser.getIdToken()
+  const token = await getToken()
       await axios.put(`${import.meta.env.VITE_API_BASE || 'http://localhost:4000'}/users/promote/${uid}`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       })
@@ -49,7 +49,7 @@ export default function AdminUsers() {
   const handleDemote = async (uid) => {
     setActionLoading({ ...actionLoading, [uid]: 'demoting' })
     try {
-      const token = await auth.currentUser.getIdToken()
+  const token = await getToken()
       await axios.put(`${import.meta.env.VITE_API_BASE || 'http://localhost:4000'}/users/demote/${uid}`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       })

@@ -40,7 +40,7 @@ export default function Profile() {
     setErrors({})
 
     try {
-      const token = await auth.currentUser.getIdToken()
+      const token = await getToken()
       const res = await axios.put(
         `${import.meta.env.VITE_API_BASE || 'http://localhost:4000'}/users/${profile.uid}`,
         form,

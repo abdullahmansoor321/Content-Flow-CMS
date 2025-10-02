@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useState, useRef } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from './firebase'
 import axios from 'axios'
@@ -14,6 +14,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
   const [profile, setProfile] = useState(null)
   const [profileExists, setProfileExists] = useState(false)
+  const tokenCache = useRef({ token: null, fetchedAt: 0 })
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -71,11 +72,20 @@ export function AuthProvider({ children }) {
     }
   }
 
-  const getToken = async () => {
+  const getToken = async (forceRefresh = false) => {
     if (!user || !auth.currentUser) {
       throw new Error('No authenticated user')
     }
-    return await auth.currentUser.getIdToken()
+
+    const now = Date.now()
+    // reuse cached token for 5 minutes
+    if (!forceRefresh && tokenCache.current.token && (now - tokenCache.current.fetchedAt) < 5 * 60 * 1000) {
+      return tokenCache.current.token
+    }
+
+    const tok = await auth.currentUser.getIdToken(forceRefresh)
+    tokenCache.current = { token: tok, fetchedAt: Date.now() }
+    return tok
   }
 
   const value = { user, loading, profile, profileExists, setProfile, setProfileExists, signOut, getToken }

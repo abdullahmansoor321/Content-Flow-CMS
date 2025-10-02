@@ -623,6 +623,19 @@
   background: var(--editor-danger-hover);
 }
 
+/* Action Footer */
+.editor-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 30px;
+  padding: 20px;
+  background: var(--editor-bg);
+  border-radius: var(--editor-radius-lg);
+  box-shadow: var(--editor-shadow);
+  border: 1px solid var(--editor-border);
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

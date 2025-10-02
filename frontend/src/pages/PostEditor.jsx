@@ -502,22 +502,7 @@ export default function PostEditor() {
           <h1 className="editor-title">Create Article</h1>
           <p className="editor-subtitle">Write and publish your news story</p>
         </div>
-        <div className="header-actions">
-          <button 
-            onClick={saveDraft} 
-            className="btn btn-secondary"
-            disabled={uploading || saving}
-          >
-            {saving ? 'Saving...' : 'Save Draft'}
-          </button>
-          <button 
-            onClick={publish} 
-            className="btn btn-primary"
-            disabled={uploading || saving}
-          >
-            {saving ? 'Publishing...' : 'Publish Now'}
-          </button>
-        </div>
+        {/* Actions moved to footer */}
       </div>
 
       <div className="editor-layout">
@@ -778,6 +763,24 @@ export default function PostEditor() {
             </div>
           </div>
         </div>
+      </div>
+      
+      {/* Action buttons at bottom for better UX */}
+      <div className="editor-footer">
+        <button 
+          onClick={saveDraft} 
+          className="btn btn-secondary"
+          disabled={uploading || saving}
+        >
+          {saving ? 'Saving...' : 'Save Draft'}
+        </button>
+        <button 
+          onClick={publish} 
+          className="btn btn-primary"
+          disabled={uploading || saving}
+        >
+          {saving ? 'Publishing...' : 'Publish Now'}
+        </button>
       </div>
     </div>
   );

@@ -3,20 +3,19 @@ import { useNavigate, useParams } from 'react-router-dom';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { useAuth } from '../auth/context';
-import './PostEditor.css';
-import './Pages.css';
+import './PageEditor.css';
 
 const CharCounter = ({ value, maxLength, label }) => {
   const count = value?.length || 0;
   const isOver = count > maxLength;
   
   return (
-    <div style={{ 
-      fontSize: '0.75rem', 
-      color: isOver ? '#ef4444' : '#6b7280',
-      marginTop: '0.25rem'
-    }}>
-      {label}: {count}/{maxLength} {isOver && '(too long)'}
+    <div className={`char-counter ${isOver ? 'char-counter--over' : ''}`}>
+      <span className="char-counter__label">{label}:</span>
+      <span className="char-counter__value">{count}</span>
+      <span className="char-counter__separator">/</span>
+      <span className="char-counter__max">{maxLength}</span>
+      {isOver && <span className="char-counter__warning">&nbsp;(too long)</span>}
     </div>
   );
 };
@@ -27,60 +26,27 @@ const TemplateSelector = ({ value, onChange }) => {
     { value: 'full-width', label: 'Full Width', description: 'Content spans full width' },
     { value: 'landing', label: 'Landing Page', description: 'Marketing/promotional layout' },
     { value: 'contact', label: 'Contact', description: 'Contact form and info' },
-    { value: 'blank', label: 'Blank', description: 'Minimal layout, no sidebar' },
-    { value: 'sidebar-left', label: 'Left Sidebar', description: 'Sidebar on the left' },
-    { value: 'sidebar-right', label: 'Right Sidebar', description: 'Sidebar on the right' }
+    { value: 'blank', label: 'Blank', description: 'Minimal layout, no sidebar' }
   ];
+
+  const selectedTemplate = templates.find(t => t.value === value);
 
   return (
     <div className="template-selector">
-      {templates.map(template => (
-        <label key={template.value} className="template-option">
-          <input
-            type="radio"
-            name="template"
-            value={template.value}
-            checked={value === template.value}
-            onChange={(e) => onChange(e.target.value)}
-          />
-          <div className="template-info">
-            <div className="template-name">{template.label}</div>
-            <div className="template-desc">{template.description}</div>
-          </div>
-        </label>
-      ))}
-      
-      <style jsx>{`
-        .template-selector {
-          display: flex;
-          flex-direction: column;
-          gap: 0.75rem;
-        }
-        .template-option {
-          display: flex;
-          gap: 0.75rem;
-          padding: 0.75rem;
-          border: 1px solid #e5e7eb;
-          border-radius: 8px;
-          cursor: pointer;
-          transition: all 0.2s;
-        }
-        .template-option:hover {
-          border-color: #3b82f6;
-          background: #f8fafc;
-        }
-        .template-option input:checked + .template-info {
-          color: #3b82f6;
-        }
-        .template-name {
-          font-weight: 600;
-          margin-bottom: 0.25rem;
-        }
-        .template-desc {
-          font-size: 0.875rem;
-          color: #6b7280;
-        }
-      `}</style>
+      <select
+        className="page-editor-select"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {templates.map(template => (
+          <option key={template.value} value={template.value}>
+            {template.label}
+          </option>
+        ))}
+      </select>
+      {selectedTemplate && (
+        <small className="page-editor-help">{selectedTemplate.description}</small>
+      )}
     </div>
   );
 };
@@ -313,18 +279,309 @@ export default function PageEditor() {
   }
 
   return (
-    <div className="pages-dashboard">
-      <div className="pages-wrap">
-        <div className="news-editor-container">
-      {/* Header */}
-      <div className="editor-header">
-        <div className="header-left">
-          <h1 className="editor-title">{isEditing ? 'Edit Page' : 'Create Page'}</h1>
-          <p className="editor-subtitle">
-            {isEditing ? 'Update your page content and settings' : 'Create a new static page'}
-          </p>
+    <div className="page-editor">
+      <div className="page-editor-container">
+        {/* Header */}
+        <div className="page-editor-header">
+          <div className="page-editor-header-content">
+            <h1>{isEditing ? 'Edit Page' : 'Create Page'}</h1>
+            <p>
+              {isEditing ? 'Update your page content and settings' : 'Create a new static page'}
+            </p>
+          </div>
+          {/* Action buttons moved to bottom */}
         </div>
-        <div className="header-actions">
+
+        {error && (
+          <div className="page-editor-error">
+            {error}
+          </div>
+        )}
+
+        <div className="page-editor-layout">
+          {/* Main Content */}
+          <div className="page-editor-main">
+            {/* Title */}
+            <div className="page-editor-field">
+              <label className="page-editor-label">Title</label>
+              <input
+                className="page-editor-input page-editor-input--large"
+                type="text"
+                placeholder="Enter page title..."
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </div>
+
+            {/* URL Slug */}
+            <div className="page-editor-field">
+              <label className="page-editor-label">URL Slug</label>
+              <input
+                className="page-editor-input"
+                type="text"
+                placeholder="page-url-slug"
+                value={slug}
+                onChange={(e) => {
+                  setSlug(e.target.value);
+                  setSlugManuallyEdited(true);
+                }}
+              />
+              <small className="page-editor-help">The URL-friendly version of the page title</small>
+            </div>
+
+            {/* Content Editor */}
+            <div className="page-editor-field">
+              <label className="page-editor-label">Content</label>
+              <div className="page-editor-richtext">
+                <ReactQuill
+                  value={content}
+                  onChange={setContent}
+                  modules={{
+                    toolbar: [
+                      [{ header: [1, 2, 3, false] }],
+                      ['bold', 'italic', 'underline', 'strike'],
+                      [{ list: 'ordered' }, { list: 'bullet' }],
+                      [{ indent: '-1' }, { indent: '+1' }],
+                      ['link', 'image', 'video'],
+                      [{ align: [] }],
+                      ['clean']
+                    ]
+                  }}
+                  placeholder="Write your page content..."
+                />
+              </div>
+            </div>
+
+            {/* Excerpt */}
+            <div className="page-editor-field">
+              <label className="page-editor-label">Excerpt</label>
+              <textarea
+                className="page-editor-textarea"
+                placeholder="Brief description of this page (optional)"
+                value={excerpt}
+                onChange={(e) => setExcerpt(e.target.value)}
+                rows={3}
+              />
+              <CharCounter value={excerpt} maxLength={320} label="Excerpt" />
+            </div>
+
+            {/* Navigation */}
+            <div className="page-editor-section">
+              <h3 className="page-editor-section-title">Navigation</h3>
+              
+              <div className="page-editor-field">
+                <label className="page-editor-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={showInMenu}
+                    onChange={(e) => setShowInMenu(e.target.checked)}
+                  />
+                  <span>Add to navigation menus</span>
+                </label>
+              </div>
+
+              {showInMenu && (
+                <div className="page-editor-field">
+                  <label className="page-editor-label">Menu Label</label>
+                  <input
+                    type="text"
+                    className="page-editor-input"
+                    value={menuLabel}
+                    onChange={(e) => setMenuLabel(e.target.value)}
+                    placeholder={title || "Menu text"}
+                  />
+                  <small className="page-editor-help">Defaults to the page title if left blank.</small>
+                </div>
+              )}
+            </div>
+
+            {/* Featured Image */}
+            <div className="page-editor-section">
+              <h3 className="page-editor-section-title">Featured Image</h3>
+              
+              {featuredImage ? (
+                <div className="page-editor-image-preview">
+                  <img src={featuredImage} alt="Featured" />
+                  <div className="page-editor-image-actions">
+                    <button 
+                      className="btn btn-secondary btn-small"
+                      onClick={() => featuredFileRef.current?.click()}
+                    >
+                      Change
+                    </button>
+                    <button 
+                      className="btn btn-danger btn-small"
+                      onClick={() => setFeaturedImage('')}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button 
+                  className="page-editor-upload-button"
+                  onClick={() => featuredFileRef.current?.click()}
+                >
+                  📷 Upload Image
+                </button>
+              )}
+              <input
+                ref={featuredFileRef}
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={(e) => e.target.files[0] && handleFileUpload(e.target.files[0], setFeaturedImage)}
+              />
+              <div className="page-editor-field">
+                <label className="page-editor-label">Image URL</label>
+                <input
+                  type="url"
+                  className="page-editor-input"
+                  placeholder="Or paste an image URL"
+                  value={featuredImage}
+                  onChange={(e) => setFeaturedImage(e.target.value)}
+                />
+              </div>
+            </div>
+
+            {/* SEO Settings */}
+            <div className="page-editor-section">
+              <h3 className="page-editor-section-title">SEO Settings</h3>
+              
+              <div className="page-editor-field">
+                <label className="page-editor-label">SEO Title</label>
+                <input
+                  type="text"
+                  className="page-editor-input"
+                  value={seoTitle}
+                  onChange={(e) => setSeoTitle(e.target.value)}
+                  placeholder={title || "Page title for search engines"}
+                  maxLength={100}
+                />
+                <CharCounter value={seoTitle} maxLength={100} label="SEO title" />
+              </div>
+
+              <div className="page-editor-field">
+                <label className="page-editor-label">Meta Description</label>
+                <textarea
+                  className="page-editor-textarea"
+                  value={metaDescription}
+                  onChange={(e) => setMetaDescription(e.target.value)}
+                  placeholder="Brief description for search engines"
+                  rows={3}
+                  maxLength={160}
+                />
+                <CharCounter value={metaDescription} maxLength={160} label="Meta description" />
+              </div>
+
+              <div className="page-editor-field">
+                <label className="page-editor-label">Open Graph Image</label>
+                <input
+                  type="url"
+                  className="page-editor-input"
+                  value={ogImage}
+                  onChange={(e) => setOgImage(e.target.value)}
+                  placeholder="Social sharing image URL"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <div className="page-editor-sidebar">
+            {/* Page Attributes */}
+            <div className="page-editor-sidebar-section">
+              <h3 className="page-editor-sidebar-title">Page Attributes</h3>
+              
+              <div className="page-editor-field">
+                <label className="page-editor-label">Parent Page</label>
+                <select
+                  className="page-editor-select"
+                  value={parent}
+                  onChange={(e) => setParent(e.target.value)}
+                >
+                  <option value="">None (Top Level)</option>
+                  {availableParents.map(p => (
+                    <option key={p._id} value={p._id}>
+                      {'—'.repeat(p.level || 0)} {p.title}
+                    </option>
+                  ))}
+                </select>
+                <small className="page-editor-help">
+                  Use parent pages to build nested menus and breadcrumbs.
+                </small>
+              </div>
+
+              <div className="page-editor-field">
+                <label className="page-editor-label">Template</label>
+                <TemplateSelector value={template} onChange={setTemplate} />
+              </div>
+
+              <div className="page-editor-field">
+                <label className="page-editor-label">Menu Order</label>
+                <input
+                  type="number"
+                  className="page-editor-input"
+                  value={menuOrder}
+                  onChange={(e) => setMenuOrder(e.target.value)}
+                  placeholder="0"
+                  min="0"
+                />
+                <small className="page-editor-help">Lower numbers appear first within the same menu level.</small>
+              </div>
+            </div>
+
+            {/* Visibility */}
+            <div className="page-editor-sidebar-section">
+              <h3 className="page-editor-sidebar-title">Visibility & Status</h3>
+              
+              <div className="page-editor-field">
+                <label className="page-editor-label">Status</label>
+                <select
+                  className="page-editor-select"
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                >
+                  <option value="draft">Draft</option>
+                  <option value="published">Published</option>
+                  <option value="private">Private</option>
+                  <option value="pending">Pending Review</option>
+                </select>
+              </div>
+
+              <div className="page-editor-field">
+                <label className="page-editor-label">Visibility</label>
+                <select
+                  className="page-editor-select"
+                  value={visibility}
+                  onChange={(e) => setVisibility(e.target.value)}
+                >
+                  <option value="public">Public</option>
+                  <option value="private">Private</option>
+                  <option value="password">Password Protected</option>
+                </select>
+              </div>
+
+              {visibility === 'password' && (
+                <div className="page-editor-field">
+                  <label className="page-editor-label">Password</label>
+                  <input
+                    type="password"
+                    className="page-editor-input"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Sections moved to main content area */}
+          </div>
+        </div>
+        
+        {/* Action buttons at bottom for better UX */}
+        <div className="page-editor-footer">
           <button 
             onClick={() => savePage('draft')} 
             className="btn btn-secondary"
@@ -340,294 +597,6 @@ export default function PageEditor() {
             {saving ? 'Publishing...' : 'Publish'}
           </button>
         </div>
-      </div>
-
-      {error && (
-        <div style={{ 
-          background: '#fee', 
-          color: '#c53030', 
-          padding: '1rem', 
-          borderRadius: '8px', 
-          marginBottom: '1rem' 
-        }}>
-          {error}
-        </div>
-      )}
-
-      <div className="editor-layout">
-        {/* Main Content */}
-        <div className="editor-main">
-          {/* Title */}
-          <div className="title-section">
-            <input
-              className="title-input"
-              type="text"
-              placeholder="Enter page title..."
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </div>
-
-          {/* URL Slug */}
-          <div className="slug-section">
-            <label className="section-label">URL Slug</label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ color: '#6b7280' }}>/{parent && availableParents.find(p => p._id === parent)?.path + '/' }</span>
-              <input
-                className="slug-input"
-                type="text"
-                placeholder="page-url-slug"
-                value={slug}
-                onChange={(e) => {
-                  setSlug(e.target.value);
-                  setSlugManuallyEdited(true);
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Content Editor */}
-          <div className="content-section">
-            <label className="section-label">Content</label>
-            <ReactQuill
-              value={content}
-              onChange={setContent}
-              modules={{
-                toolbar: [
-                  [{ 'header': [1, 2, 3, false] }],
-                  ['bold', 'italic', 'underline', 'strike'],
-                  [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-                  [{ 'indent': '-1'}, { 'indent': '+1' }],
-                  ['link', 'image', 'video'],
-                  [{ 'align': [] }],
-                  ['clean']
-                ]
-              }}
-              placeholder="Write your page content..."
-            />
-          </div>
-
-          {/* Excerpt */}
-          <div className="excerpt-section">
-            <label className="section-label">Excerpt</label>
-            <textarea
-              className="excerpt-textarea"
-              placeholder="Brief description of this page (optional)"
-              value={excerpt}
-              onChange={(e) => setExcerpt(e.target.value)}
-              rows={3}
-            />
-            <CharCounter value={excerpt} maxLength={320} label="Excerpt" />
-          </div>
-        </div>
-
-        {/* Sidebar */}
-        <div className="editor-sidebar">
-          {/* Page Attributes */}
-          <div className="sidebar-section">
-            <h3 className="sidebar-title">Page Attributes</h3>
-            
-            <div style={{ marginBottom: '1rem' }}>
-              <label className="sidebar-label">Parent Page</label>
-              <select
-                className="sidebar-select"
-                value={parent}
-                onChange={(e) => setParent(e.target.value)}
-              >
-                <option value="">None (Top Level)</option>
-                {availableParents.map(p => (
-                  <option key={p._id} value={p._id}>
-                    {'—'.repeat(p.level || 0)} {p.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div style={{ marginBottom: '1rem' }}>
-              <label className="sidebar-label">Template</label>
-              <TemplateSelector value={template} onChange={setTemplate} />
-            </div>
-
-            <div>
-              <label className="sidebar-label">Menu Order</label>
-              <input
-                type="number"
-                className="sidebar-input"
-                value={menuOrder}
-                onChange={(e) => setMenuOrder(e.target.value)}
-                placeholder="0"
-                min="0"
-              />
-            </div>
-          </div>
-
-          {/* Visibility */}
-          <div className="sidebar-section">
-            <h3 className="sidebar-title">Visibility & Status</h3>
-            
-            <div style={{ marginBottom: '1rem' }}>
-              <label className="sidebar-label">Status</label>
-              <select
-                className="sidebar-select"
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="private">Private</option>
-                <option value="pending">Pending Review</option>
-              </select>
-            </div>
-
-            <div style={{ marginBottom: '1rem' }}>
-              <label className="sidebar-label">Visibility</label>
-              <select
-                className="sidebar-select"
-                value={visibility}
-                onChange={(e) => setVisibility(e.target.value)}
-              >
-                <option value="public">Public</option>
-                <option value="private">Private</option>
-                <option value="password">Password Protected</option>
-              </select>
-            </div>
-
-            {visibility === 'password' && (
-              <div>
-                <label className="sidebar-label">Password</label>
-                <input
-                  type="password"
-                  className="sidebar-input"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Navigation */}
-          <div className="sidebar-section">
-            <h3 className="sidebar-title">Navigation</h3>
-            
-            <div style={{ marginBottom: '1rem' }}>
-              <label className="sidebar-checkbox">
-                <input
-                  type="checkbox"
-                  checked={showInMenu}
-                  onChange={(e) => setShowInMenu(e.target.checked)}
-                />
-                <span>Show in navigation menu</span>
-              </label>
-            </div>
-
-            {showInMenu && (
-              <div>
-                <label className="sidebar-label">Menu Label</label>
-                <input
-                  type="text"
-                  className="sidebar-input"
-                  value={menuLabel}
-                  onChange={(e) => setMenuLabel(e.target.value)}
-                  placeholder={title || "Menu text"}
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Featured Image */}
-          <div className="sidebar-section">
-            <h3 className="sidebar-title">Featured Image</h3>
-            {featuredImage ? (
-              <div className="image-preview">
-                <img src={featuredImage} alt="Featured" style={{ width: '100%', borderRadius: '8px' }} />
-                <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
-                  <button 
-                    className="btn btn-secondary"
-                    onClick={() => featuredFileRef.current?.click()}
-                  >
-                    Change
-                  </button>
-                  <button 
-                    className="btn btn-danger"
-                    onClick={() => setFeaturedImage('')}
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <button 
-                  className="btn btn-secondary"
-                  onClick={() => featuredFileRef.current?.click()}
-                >
-                  Select Image
-                </button>
-                <input
-                  ref={featuredFileRef}
-                  type="file"
-                  accept="image/*"
-                  style={{ display: 'none' }}
-                  onChange={(e) => e.target.files[0] && handleFileUpload(e.target.files[0], setFeaturedImage)}
-                />
-              </div>
-            )}
-            <div style={{ marginTop: '0.5rem' }}>
-              <input
-                type="url"
-                className="sidebar-input"
-                placeholder="Or paste image URL"
-                value={featuredImage}
-                onChange={(e) => setFeaturedImage(e.target.value)}
-              />
-            </div>
-          </div>
-
-          {/* SEO */}
-          <div className="sidebar-section">
-            <h3 className="sidebar-title">SEO Settings</h3>
-            
-            <div style={{ marginBottom: '1rem' }}>
-              <label className="sidebar-label">SEO Title</label>
-              <input
-                type="text"
-                className="sidebar-input"
-                value={seoTitle}
-                onChange={(e) => setSeoTitle(e.target.value)}
-                placeholder={title || "Page title for search engines"}
-                maxLength={100}
-              />
-              <CharCounter value={seoTitle} maxLength={100} label="SEO title" />
-            </div>
-
-            <div style={{ marginBottom: '1rem' }}>
-              <label className="sidebar-label">Meta Description</label>
-              <textarea
-                className="sidebar-textarea"
-                value={metaDescription}
-                onChange={(e) => setMetaDescription(e.target.value)}
-                placeholder="Brief description for search engines"
-                rows={3}
-                maxLength={160}
-              />
-              <CharCounter value={metaDescription} maxLength={160} label="Meta description" />
-            </div>
-
-            <div>
-              <label className="sidebar-label">Open Graph Image</label>
-              <input
-                type="url"
-                className="sidebar-input"
-                value={ogImage}
-                onChange={(e) => setOgImage(e.target.value)}
-                placeholder="Social sharing image URL"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
       </div>
     </div>
   );

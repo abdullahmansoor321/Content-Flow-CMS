@@ -1,12 +1,11 @@
 import React, { useState } from 'react'
 import { useAuth } from '../auth/context'
-import { auth } from '../auth/firebase'
 import axios from 'axios'
 import FormField from '../components/ui/FormField'
 import Button from '../components/ui/Button'
 
 export default function Settings() {
-  const { profile, setProfile } = useAuth()
+  const { profile, setProfile, getToken } = useAuth()
   const [activeTab, setActiveTab] = useState('general')
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
@@ -61,7 +60,7 @@ export default function Settings() {
     setSuccess('')
     
     try {
-      const token = await auth.currentUser.getIdToken()
+  const token = await getToken()
       const updates = { timezone, language, theme }
       
       const res = await axios.put(
@@ -85,7 +84,7 @@ export default function Settings() {
     setSuccess('')
     
     try {
-      const token = await auth.currentUser.getIdToken()
+  const token = await getToken()
       const updates = { emailNotifications, pushNotifications, weeklyDigest }
       
       const res = await axios.put(
@@ -109,7 +108,7 @@ export default function Settings() {
     setSuccess('')
     
     try {
-      const token = await auth.currentUser.getIdToken()
+  const token = await getToken()
       const updates = { twoFactorEnabled }
       
       const res = await axios.put(

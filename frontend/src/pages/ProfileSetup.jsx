@@ -8,7 +8,7 @@ import Button from '../components/ui/Button'
 import './ProfileSetup.css'
 
 export default function ProfileSetup() {
-  const { user, setProfileExists, setProfile } = useAuth()
+  const { user, setProfileExists, setProfile, getToken } = useAuth()
   const [form, setForm] = useState({ fullName: '', dateOfBirth: '', phone: '', address: '', role: '', department: '' })
   const [errors, setErrors] = useState({})
 
@@ -46,7 +46,7 @@ export default function ProfileSetup() {
     let mounted = true
     const checkFirst = async () => {
       try {
-        const token = await auth.currentUser.getIdToken()
+        const token = await getToken()
         // backend may expose a users count endpoint; this is best-effort and will silently fail if missing
         const res = await axios.get(`${import.meta.env.VITE_API_BASE || 'http://localhost:4000'}/users/count`, {
           headers: { Authorization: `Bearer ${token}` }
@@ -91,7 +91,7 @@ export default function ProfileSetup() {
     setErrors({})
     
     try {
-      const token = await auth.currentUser.getIdToken()
+  const token = await getToken()
       const res = await axios.post(
         `${import.meta.env.VITE_API_BASE || 'http://localhost:4000'}/users`, 
         { uid: user.uid, email: user.email, ...form }, 
